@@ -324,6 +324,11 @@ function configure_dnsmasq() {
   add_dnsmasq_multi_entry "ingressvip" "${ingressVips}"
 
   echo "listen-address=::1" | sudo tee -a "${PATH_CONF_DNSMASQ}"
+  # Also listen on the provisioning host external IP: baremetal nodes use it
+  # as their DNS server, and NM's dnsmasq would otherwise only bind loopback.
+  if [[ -n "${PROVISIONING_HOST_EXTERNAL_IP:-}" ]]; then
+      echo "listen-address=${PROVISIONING_HOST_EXTERNAL_IP}" | sudo tee -a "${PATH_CONF_DNSMASQ}"
+  fi
 
   # Risk reduction for CVE-2020-25684, CVE-2020-25685, and CVE-2020-25686
   # See: https://access.redhat.com/security/vulnerabilities/RHSB-2021-001
