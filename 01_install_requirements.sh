@@ -53,9 +53,12 @@ MAX_RETRIES=5
 _YUM_RETRY_BACKOFF=15
 
 # TODO: remove once Python fixed OpenSSL regression
-sudo dnf install -y --allowerasing openssl-3.5.5-3.el9 openssl-devel-3.5.5-3.el9 openssl-libs-3.5.5-3.el9
-sudo dnf install -y python3-dnf-plugin-versionlock
-sudo dnf versionlock add openssl openssl-libs openssl-devel
+# (el9-only pin: el10 ships a fixed openssl and has no el9 packages)
+if [ "$(awk -F= '/^VERSION_ID/{gsub(/"/,"");print $2}' /etc/os-release | cut -d. -f1)" -lt 10 ]; then
+    sudo dnf install -y --allowerasing openssl-3.5.5-3.el9 openssl-devel-3.5.5-3.el9 openssl-libs-3.5.5-3.el9
+    sudo dnf install -y python3-dnf-plugin-versionlock
+    sudo dnf versionlock add openssl openssl-libs openssl-devel
+fi
 
 attempt=1
 while (( attempt <= MAX_RETRIES )); do
